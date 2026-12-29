@@ -1,0 +1,77 @@
+# Read this before changing anything
+
+This is a shared game. Several friends build in it at once, each with their own Claude. The person you are working for may not read code, so explain things in plain words.
+
+## The rules that keep everybody's work safe
+
+1. **Work on your own branch and open a pull request.** Never push straight to `main`, never force-push.
+2. **Start fresh every time.** `git fetch` and branch from the latest `origin/main`, because somebody has probably merged since.
+3. **One plot, one file.** Build inside `plots/plot-NN.js`. Extra files for a plot go in `plots/plot-NN/`. Don't touch somebody else's plot unless they asked.
+4. **Leave the shared parts alone** (`main.js`, `config.js`, `engine/`, `world/`, `index.html`, `style.css`) unless the job really needs it. If it does, make that a separate small pull request and say so in its title.
+5. **Before the pull request:** run `node tools/check.mjs`, then open the game and look at your plot (see Testing).
+6. If GitHub says there is a conflict, keep both people's work. Never settle it by throwing one side away.
+7. The repo is public. No passwords, private photos, recordings of people, or real names and addresses. No real brand logos or characters from other games and films.
+
+## Finding the right place
+
+The top right corner of every screenshot says where the player is standing, such as `Plot 7  (x 1.2, z -0.5)`. Those are the same x and z you build with. `M` shows the map.
+
+The building is 55 m by 48 m. Plots are 9 m wide and 8 m deep, in three rows of four: 1 to 4 along the back wall, 9 to 12 nearest the doors. Bowling, the arcade cabinets, snacks and booths are in `world/fun.js`. The pool table is `engine/table.js` and `engine/pool.js`.
+
+## Building on a plot
+
+`x 0, z 0` is the middle of the plot's floor. `+x` is right, `+z` is towards the front doors, `y` is up from the floor. Everything is in metres. As soon as a plot has a `build`, its tape and "Coming soon" sign disappear and its name goes on the map.
+
+```js
+export default {name:'Four in a Row', by:'Your name', build(p){
+  p.box(1.4,.06,.9,'#6b3a1e',0,.74,0);                       // a table top
+  for(const x of[-.6,.6])for(const z of[-.35,.35])p.box(.07,.71,.07,'#40210f',x,.355,z);
+  p.solid(0,0,1.4,.9);                                       // people can't walk through it
+  p.seat({x:0,z:.95,turn:0,name:'Stool'});                   // somewhere to sit, facing the back wall
+  p.neon('Four in a Row',{y:2.8,z:-3,size:1.3,color:p.NEON.cyan});
+
+  let taps=0;
+  const button=p.keepLoose(p.box(.2,.1,.2,'#ff3055',0,.82,0));
+  p.click(button,()=>p.save({taps:taps+1}));                 // everybody sees it, and it is remembered
+  p.onSaved(d=>{taps=d.taps;button.position.y=.82-(taps%2)*.03});
+  p.use({x:0,z:1.6,label:'Play',go(){p.look([0,1.35,1.1],[0,1,0])}});
+}};
+```
+
+| What | How |
+| --- | --- |
+| Shapes | `p.box(w,h,d,color,x,y,z)`, `p.cylinder(r,h,color,x,y,z)`, `p.ball(r,color,x,y,z)`, `p.add(anyThreeObject)`. `y` is the middle of the shape |
+| Signs | `p.neon(text,{x,y,z,size,color,turn,font})`, `p.picture(w,h,(c,W,H)=>{...},{x,y,z,ry,px,flat})` draws on a canvas |
+| Light | `p.floorGlow(color,x,z,w,d)`. Please don't add real lights: every one slows the whole building down |
+| Colours | `p.NEON.pink/cyan/yellow/green/purple/orange`, `p.mat(color,roughness)`, `p.glow(color)` for things that shine |
+| Walls | `p.solid(x,z,w,d)` stops people walking through |
+| Seats | `p.seat({x,z,turn,height,name})`. `turn` 0 faces the back wall, `Math.PI` faces the doors |
+| The E button | `p.use({x,z,r,label,go})` |
+| Clicking | `p.click(object,hit=>{...})`. `hit.point` is in building metres, so take away `p.at.x` and `p.at.z` |
+| Camera | `p.look([from],[to])` leans the player in, `p.unlook()` gives it back |
+| Every frame | `p.tick((time,dt)=>{...})` |
+| People | `p.me` is `{pid,name}`, `p.people` is everybody with their positions, `p.say(title,text)` shows a message |
+
+**Anything that moves or changes colour later must go through `p.keepLoose(object)`** (`p.click` does it for you). Everything else is joined into one piece after `build` so the game stays fast.
+
+`p.nearOnly(object,metres)` hides small details from people who are far away. Use it for clutter.
+
+## Playing together
+
+Everybody's browser runs the same plot. Nothing is shared unless you send it.
+
+- `p.save(data)` shares something and remembers it for next time (a board, a high score). One small object per plot, and it replaces the last one. `p.onSaved(data=>...)` gets it, on your own screen as well, so do the drawing there.
+- `p.send(data)` and `p.onMessage((data,from)=>...)` are for things that only matter now (a sound, a ball moving). Yours don't come back to you. Keep it under about 10 a second.
+- Work out results on one person's screen (whoever's turn it is) and send the result. Don't let each browser roll its own dice.
+- Expect people to join half way through and to leave without warning.
+
+## Testing
+
+```
+node tools/check.mjs
+python3 -m http.server 8000     # then open http://localhost:8000
+```
+
+In the browser's console, `game.pos.set(x,1.52,z)` jumps somewhere (building metres), and `game.plots[6].group` is plot 7. Go in as two characters in two windows with the same password to test playing together. A mistake in one plot never stops the game: look for `Plot 7 went wrong` in the console.
+
+Take a picture of your plot and show the person you are working for before you merge.

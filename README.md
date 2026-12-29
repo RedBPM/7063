@@ -1,1 +1,20 @@
-# 7063
+# The Warehouse
+
+A 90s-style arcade warehouse that runs in the browser. Friends who type the same password end up in the same building, walk round as their own characters, and play pool. Twelve numbered plots are waiting for whatever gets built next.
+
+There is no server. Players are introduced through free public Nostr relays (everything sent there is encrypted), then talk directly.
+
+## Adding something
+
+1. Pick an empty plot on the map (M in the game).
+2. Ask your Claude to build it. It should read `CLAUDE.md` first.
+3. It makes a branch, builds in `plots/plot-NN.js`, checks it, and opens a pull request.
+4. Merge it. The website updates itself a minute or two later.
+
+Take a screenshot in the game to show Claude where you mean: the plot number and position are always in the top right corner.
+
+## Credits
+
+- Pool balls meeting: "Snooker & pool balls" by Caitlin_100 on Freesound, CC0. Hand claps: Freesound recordings from FSD50K, CC0.
+- `vendor/` holds three.js (MIT), nostr-tools (public domain) and the fonts (Open Font License).
+- Every game name, character, sign and pattern was made for this game.

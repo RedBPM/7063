@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>The Warehouse</title>
+<meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="./vendor/fonts.css"><link rel="stylesheet" href="./style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23170a3d'/%3E%3Cpath d='M16 5l11 20H5z' fill='none' stroke='%23ff3fa4' stroke-width='3'/%3E%3C/svg%3E">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/","three/examples/jsm/":"./vendor/addons/"}}</script></head><body>
+<div id="view"></div><div id="msg">Opening the doors...</div>
+<div id="hud" hidden>
+ <div id="room"></div><div id="score" hidden></div><div id="toast" role="status" hidden></div><div id="here"></div>
+ <button id="use" hidden></button><button id="place" hidden>Put the white here</button><button id="skip" hidden>Skip</button>
+ <div id="bar"><button id="bmenu">Menu</button><button id="bmap">Map</button><button id="bemo">Emotes</button><button id="brun" aria-pressed="false">Run</button><button id="btop" hidden>Top view</button><button id="bleave" hidden>Walk about</button></div>
+ <div id="spin" hidden><div id="spinball"><i class="lim"></i><i id="dot"></i></div><label id="raisel">Raise cue <output id="raisev">Level</output><input type="range" id="raise" min="0" max="60" step="1" value="0"></label></div>
+ <div id="shoot" hidden aria-label="Power. Pull down and let go"><div id="fill"></div><div id="grip">PULL</div><div id="pct"></div></div>
+ <div id="stick"><i></i></div>
+</div>
+<div id="mapw" class="pop" hidden><div><canvas id="map" width="1100" height="970"></canvas><button id="mapx">Close the map</button></div></div>
+<div id="emw" class="pop" hidden><div><h2>Emotes</h2><div id="eml"></div><button id="emx">Close</button></div></div>
+<div id="askw" class="pop" hidden><div id="ask" role="dialog"></div></div>
+<div id="panel" class="pop" hidden><div><h2>Menu</h2><p id="ver"></p>
+ <label>Volume<input type="range" id="vol" min="0" max="1" step=".05"></label><label>Look speed<input type="range" id="sens" min=".4" max="2.2" step=".1"></label>
+ <label class="ck"><input type="checkbox" id="guide">Show the aim lines at the pool table</label>
+ <label>Graphics<select id="gfx"><option value="low">Low (runs best)</option><option value="high">High (shadows and shine)</option></select></label>
+ <h3>Your pool cue</h3><div id="cues"></div>
+ <h3>Keys</h3><p>W A S D or arrows to walk, hold Shift to run, drag to look round. E to use or sit, M for the map, Q for emotes. At the pool table: drag to aim, pull the cue back or hold Space for power, T for top view.</p>
+ <div class="row"><button id="plook">Change my character</button><button id="pout">Leave</button><button class="go" id="pback">Back to it</button></div></div></div>
+<div id="menu" hidden><div><h1 id="title"></h1>
+ <div id="mhome"><button class="go" id="mplay">Play with friends</button><button id="malone">Look round on my own</button></div>
+ <form id="mpw" hidden><label>Password<input id="mword" type="text" maxlength="60" autocomplete="off" spellcheck="false" autocapitalize="none"></label><p class="sm">Everybody who types the same password ends up in the same warehouse.</p><label class="ck"><input type="checkbox" id="mrem" checked>Remember it on this device</label><p id="perr" class="err" role="alert"></p><div class="row"><button type="button" data-back>Back</button><button class="go" type="submit">Continue</button></div></form>
+ <div id="mwho" hidden><h2>Who's coming in?</h2><div id="whol"></div><div class="row"><button type="button" data-back>Back</button></div></div></div></div>
+<div id="mk" hidden></div>
+<script type="module" src="./main.js"></script></body></html>
