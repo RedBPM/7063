@@ -1,6 +1,6 @@
 # The Warehouse
 
-A 90s-style arcade warehouse that runs in the browser. Friends who type the same password end up in the same building, walk round as their own characters, and play pool. Twelve numbered plots are waiting for whatever gets built next.
+A 90s-style arcade warehouse that runs in the browser. Friends who type the same passcode end up in the same building, walk round as their own characters, and play pool. Twelve numbered plots are waiting for whatever gets built next.
 
 There is no server. Players are introduced through free public Nostr relays (everything sent there is encrypted), then talk directly.
 
