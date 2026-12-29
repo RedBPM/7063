@@ -12,6 +12,8 @@ This is a shared game. Several friends build in it at once, each with their own 
 6. If GitHub says there is a conflict, keep both people's work. Never settle it by throwing one side away.
 7. The repo is public. No passwords, private photos, recordings of people, or real names and addresses. No real brand logos or characters from other games and films.
 
+8. Leave `PASSCODES` in `config.js` alone unless the owner asks. It holds fingerprints, never the passcodes themselves.
+
 ## Finding the right place
 
 The top right corner of every screenshot says where the player is standing, such as `Plot 7  (x 1.2, z -0.5)`. Those are the same x and z you build with. `M` shows the map.
@@ -72,6 +74,6 @@ node tools/check.mjs
 python3 -m http.server 8000     # then open http://localhost:8000
 ```
 
-In the browser's console, `game.pos.set(x,1.52,z)` jumps somewhere (building metres), and `game.plots[6].group` is plot 7. Go in as two characters in two windows with the same password to test playing together. A mistake in one plot never stops the game: look for `Plot 7 went wrong` in the console.
+In the browser's console, `game.pos.set(x,1.52,z)` jumps somewhere (building metres), and `game.plots[6].group` is plot 7. Go in as two characters in two windows with the same passcode to test playing together. A mistake in one plot never stops the game: look for `Plot 7 went wrong` in the console.
 
 Take a picture of your plot and show the person you are working for before you merge.

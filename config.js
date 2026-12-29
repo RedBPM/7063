@@ -1,6 +1,9 @@
 // The few things the whole game shares. Change the name here and it changes everywhere.
 export const NAME='THE WAREHOUSE';
-export const VERSION='v0.1 - Doors Open';
+export const VERSION='v0.1.1 - Two Passcodes';
+// Fingerprints of the only passcodes that work. Get one by opening the game with ?setup on the end of its address. Never put a passcode itself here.
+// While this is empty, any passcode works.
+export const PASSCODES=[];
 // The building, in metres. x runs left to right (west to east), z runs from the back wall (-24) to the front doors (+24).
 export const HALL={X:27.5,Z:24,H:8};
 export const SPAWN={x:0,z:21.6,yaw:0}; // yaw 0 looks at the back wall
