@@ -10,10 +10,12 @@
  <div id="who" hidden></div><div id="skb" class="gb" hidden></div><div id="tgp" hidden><div id="tgs"><i></i></div><div id="tgb"></div></div>
  <div id="room"></div><div id="score" hidden></div><div id="toast" role="status" hidden></div><div id="here"></div>
  <button id="use" hidden></button><button id="place" hidden>Put the white here</button><button id="skip" hidden>Skip</button>
- <div id="bar"><button id="bmenu">Menu</button><button id="bmap">Map</button><button id="bemo">Emotes</button><button id="brun" aria-pressed="false">Run</button><button id="btop" hidden>Top view</button><button id="bleave" hidden>Walk about</button></div>
+ <div id="bar"><button id="bmenu">Menu</button><button id="bmap">Map</button><button id="bemo">Emotes</button><button id="bfree">Free cam</button><button id="brun" aria-pressed="false">Run</button><button id="btop" hidden>Top view</button><button id="bleave" hidden>Walk about</button></div>
  <div id="spin" hidden><div id="spinball"><i class="lim"></i><i id="dot"></i></div><label id="raisel">Raise cue <output id="raisev">Level</output><input type="range" id="raise" min="0" max="60" step="1" value="0"></label></div>
  <div id="shoot" hidden aria-label="Power. Pull down and let go"><div id="good" hidden></div><div id="fill"></div><div id="grip">PULL</div><div id="pct"></div></div>
  <div id="stick"><i></i></div>
+ <button id="vcb" hidden><i></i><span id="vcl"></span></button>
+ <div id="fcb" hidden><p>W A S D to move, drag to look, E and Q for up and down, Shift for faster</p><div><button data-m="cu" class="phx">Up</button><button data-m="cd" class="phx">Down</button><button id="fcme">Face me</button><button id="fcx" class="go">Leave free cam</button></div></div>
 </div>
 <div id="mapw" class="pop" hidden><div><canvas id="map" width="1100" height="970"></canvas><button id="mapx">Close the map</button></div></div>
 <div id="emw" class="pop" hidden><div><h2>Emotes</h2><div id="eml"></div><button id="emx">Close</button></div></div>
@@ -26,8 +28,9 @@
  <label class="ck"><input type="checkbox" id="guide">Show the aim lines at the pool table</label>
  <label class="ck"><input type="checkbox" id="ytno">Show YouTube on the big screen (untick to save data)</label>
  <label>Graphics<select id="gfx"><option value="low">Low (runs best)</option><option value="high">High (shadows and shine)</option></select></label>
+ <fieldset id="voc"></fieldset>
  <h3>Your pool cue</h3><div id="cues"></div>
- <h3>Keys</h3><p>W A S D or arrows to walk, hold Shift to run, drag to look round. E to use or sit, M for the map, Q for emotes. Click the chalkboard by the pool table to start a game. At the table: drag to aim, pull the cue back or hold Space for power, T for top view.</p>
+ <h3>Keys</h3><p>W A S D or arrows to walk, hold Shift to run, drag to look round. E to use or sit, M for the map, Q for emotes, V for free cam, N to mute your voice. Click the chalkboard by the pool table to start a game. At the table: drag to aim, pull the cue back or hold Space for power, T for top view.</p>
  <div class="row"><button id="plook">Change my character</button><button id="pout">Leave</button><button class="go" id="pback">Back to it</button></div></div></div>
 <div id="menu" hidden><div><h1 id="title"></h1>
  <div id="mhome"><button class="go" id="mplay">Play with friends</button><button id="malone">Look round on my own</button></div>
