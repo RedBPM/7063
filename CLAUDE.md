@@ -39,6 +39,8 @@ The building is 55 m by 48 m. Plots are 9 m wide and 8 m deep, in three rows of 
 
 **The big screen's YouTube setup (`engine/yt.js`) must stay as it is.** Don't change the player's host, settings or how a video starts, never draw anything over the player, and never add anything that blocks or skips adverts.
 
+**Plot 9** is the card plot. The Magic table is `plots/plot-09/`: `table.js` (what you see and press), `game.js` (the rules), `decks.js` (reading lists), `mat.js` (the cards on the table), with the sign and the waiting seat in `plots/plot-09.js`. Never put cards, card pictures or deck lists in the repo: they come from Scryfall and MTGJSON while people play. Keep the fan content notice. No prizes or unlocks should depend on it, as only some people play.
+
 **Plot 11** holds the machines. Cover Charge is `plots/plot-11/machine.js` (the cabinet, the guns, who is playing), `cover.js` (the fight), `crooks.js` (who you shoot) and `places.js` (the levels: add a stop to `LEVELS` and check every enemy can be seen from where the players stand). Rack Attack is `rack.js` and the air hockey table is `hockey.js`. `cabinetMaker` in `world/fun.js` still makes the small cabinets.
 
 **Plot 12** is the claw machine (`plots/plot-12/claw.js`), the photo booth (`booth.js`) and the little studio that draws characters for photos (`studio.js`). The prizes people win and wear are in `engine/prizes.js`: to add one, put it in `PRIZES` with a new id, and never change an id that is already there. The photo booth only ever shows game characters. Never add a real camera.
