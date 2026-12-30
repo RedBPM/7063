@@ -14,6 +14,19 @@ This is a shared game. Several friends build in it at once, each with their own 
 
 8. Leave `PASSCODES` in `config.js` alone unless the owner asks. It holds fingerprints, never the passcodes themselves.
 
+## The house style
+
+New things should feel like they belong with what is already here. Before you build, walk round and look at plots 10, 11 and 12 and the bowling, then follow the same trend:
+
+- **It's a late-night 90s arcade.** Dark blues and purples, bright neon, squiggles and stars, a big daft sign over everything. Use `p.NEON`, and the fonts already in the game (Pacifico for signs, Oswald for the rest).
+- **Silly and cheeky, never mean.** Cartoon people, daft names, puns, a pool or pub joke where one fits. If it's based on a famous game, make our own version with its own name, characters and look.
+- **Made for the group.** Two or more people can play or join in wherever that makes sense, with somebody to play against when you're on your own. Everybody else can walk up and watch what is happening on the real machine.
+- **Walk up and press E.** No long menus or instructions. Escape or Leave always gets you out. It should work with a mouse and keys, and on a phone.
+- **Finished, not a placeholder.** Moving parts, a sound for everything that happens, something fun on screen for the big moments, and best scores that are remembered.
+- **Sounds are made up in `engine/blips.js` style** and go through Effects, with music through Music. No human shouts or grunts.
+- **Fair on slow links and slow computers.** Test it with two players, once with the slow link described below, and on the Low setting.
+- **Plain, friendly words** on every sign and button.
+
 ## Finding the right place
 
 The top right corner of every screenshot says where the player is standing, such as `Plot 7  (x 1.2, z -0.5)`. Those are the same x and z you build with. `M` shows the map.
