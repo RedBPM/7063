@@ -1,6 +1,6 @@
-# The Warehouse
+# 7063 Warehouse
 
-A 90s-style arcade warehouse that runs in the browser. Friends who type the same passcode end up in the same building, walk round as their own characters, and play pool. Twelve numbered plots are waiting for whatever gets built next.
+A 90s-style arcade warehouse that runs in the browser. Friends who type the same passcode end up in the same building, walk round as their own characters, and play pool, Sunk! and beer pong, or put YouTube and eight games on the big screen. Numbered plots are waiting for whatever gets built next.
 
 There is no server. Players are introduced through free public Nostr relays (everything sent there is encrypted), then talk directly.
 
@@ -16,5 +16,7 @@ Take a screenshot in the game to show Claude where you mean: the plot number and
 ## Credits
 
 - Pool balls meeting: "Snooker & pool balls" by Caitlin_100 on Freesound, CC0. Hand claps: Freesound recordings from FSD50K, CC0.
+- Quiz questions (`engine/quiz-questions.json`): most are from the [Open Trivia Database](https://opentdb.com), tidied and put into British spelling. The file is shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- The tunes for the big screen's games (`engine/music/`) were played with [GeneralUser GS](https://github.com/mrbumpy409/GeneralUser-GS) by S. Christian Collins, using [SpessaSynth](https://github.com/spessasus/spessasynth_core).
 - `vendor/` holds three.js (MIT), nostr-tools (public domain) and the fonts (Open Font License).
 - Every game name, character, sign and pattern was made for this game.

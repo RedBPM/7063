@@ -65,5 +65,5 @@ export function buildHall(scene,solid){
  const S=Array.from({length:N},(_,i)=>({a:rnd()*6.28,r:2+Math.sqrt(rnd())*13,s:rr(.22,.5)})),m4=new THREE.Matrix4(),q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-Math.PI/2),v=new THREE.Vector3(),sc=new THREE.Vector3();S.forEach((o,i)=>spot.setColorAt(i,new THREE.Color(COL[i%6]).lerp(new THREE.Color('#fff'),.12)));
  up.tick=t=>{ball.rotation.y=t*.35;S.forEach((o,i)=>{const a=o.a+t*.12;v.set(4+Math.cos(a)*o.r,.02,-3.5+Math.sin(a)*o.r*.95);sc.setScalar(Math.abs(v.x)>X-.5||Math.abs(v.z)>Z-.5||v.x<-19.6?0:o.s*(1+o.r*.05));m4.compose(v,q,sc);spot.setMatrixAt(i,m4)});spot.instanceMatrix.needsUpdate=true};
  // lights
- scene.add(new THREE.HemisphereLight('#b4a8ff','#8a4cc8',1.75));for(const[x,z,k,i]of[[-23,14,NEON.pink,22],[-23,-1,NEON.orange,18],[23.5,16,'#ffd9a0',20],[4,-3.5,'#b9a4ff',34],[0,19,NEON.cyan,16]]){const l=new THREE.PointLight(k,i,17,1.5);l.position.set(x,4.2,z);scene.add(l)}
+ scene.add(new THREE.HemisphereLight('#b4a8ff','#8a4cc8',1.75));for(const[x,z,k,i]of[[-23,14,NEON.pink,22],[-23,-1,NEON.orange,18],[21,15.5,'#a9a0ff',13],[4,-3.5,'#b9a4ff',34],[0,19,NEON.cyan,16]]){const l=new THREE.PointLight(k,i,17,1.5);l.position.set(x,4.2,z);scene.add(l)}
  join(g);return up}

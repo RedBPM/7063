@@ -1,6 +1,6 @@
 // The few things the whole game shares. Change the name here and it changes everywhere.
-export const NAME='THE WAREHOUSE';
-export const VERSION='v0.1.1 - Two Passcodes';
+export const NAME='7063 WAREHOUSE';
+export const VERSION='v0.2 - The Big Screen';
 // Fingerprints of the only passcodes that work. Get one by opening the game with ?setup on the end of its address. Never put a passcode itself here.
 // If this were empty, any passcode would work.
 export const PASSCODES=['870c0881bc41810760c63827c7583f6b','1f8e015877da49c2c1513faf0cbac014'];
@@ -14,8 +14,8 @@ export const PLOTS=Array.from({length:12},(_,i)=>({n:i+1,x:[-12.5,-1.5,9.5,20.5]
 export const AREAS=[
  {name:'Bowling',x:-23.5,z:-7.7,w:7.6,d:31.4,c:'#ff9d2e'},
  {name:'Arcade',x:-23,z:14.6,w:9.4,d:14.6,c:'#ff3fa4'},
- {name:'Pool',x:14,z:15.6,w:6.6,d:5.4,c:'#19e3a0'},
- {name:'Snacks',x:23.8,z:15.5,w:6.6,d:9,c:'#ffe14a'},
+ {name:'Pool',x:12.9,z:15.6,w:8.2,d:6,c:'#19e3a0'},
+ {name:'Big screen',x:22.3,z:15.4,w:10.2,d:12.4,c:'#ffe14a'},
  {name:'Booths',x:14,z:22,w:12,d:3.6,c:'#b58cff'},
  {name:'Entrance',x:0,z:20.5,w:9,d:7,c:'#19e3ff'}];
 export function whereAmI(x,z){
