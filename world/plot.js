@@ -7,7 +7,7 @@ function strip(g,w,h,x,y,z,flat,turn){const t=new THREE.PlaneGeometry(w,h),uv=t.
 // the number on the floor stays for good, so a screenshot always shows which plot it is
 function number(g,n,soon){const t=texture(canvas(512,512,(c,W)=>{c.clearRect(0,0,W,W);c.textAlign='center';c.textBaseline='middle';c.font='600 380px Oswald';c.lineWidth=22;c.strokeStyle='#0b0620';c.strokeText(n,W/2,W/2);c.fillStyle='#ffe14a';c.fillText(n,W/2,W/2)}));const m=put(g,new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}),soon?0:-PLOT.w/2+.75,.02,soon?.2:PLOT.d/2-.75);m.rotation.x=-Math.PI/2;m.scale.setScalar(soon?3.4:1.1);m.renderOrder=1}
 export class Plot{
- constructor(n,world){const at=PLOTS[n-1];Object.assign(this,{n,world,w:PLOT.w,d:PLOT.d,THREE,NEON,mat,glow,canvas,texture});this.at=at;this.group=new THREE.Group();this.group.position.set(at.x,0,at.z);world.scene.add(this.group);this.ticks=[];this.msg=[];this.saved=[];this.last=undefined}
+ constructor(n,world,at=PLOTS[n-1]){Object.assign(this,{n,world,w:PLOT.w,d:PLOT.d,THREE,NEON,mat,glow,canvas,texture});this.at=at;this.group=new THREE.Group();this.group.position.set(at.x,0,at.z);world.scene.add(this.group);this.ticks=[];this.msg=[];this.saved=[];this.joins=[];this.lefts=[];this.last=undefined}
  safe(f){return(...a)=>{try{return f(...a)}catch(e){if(!this.broke){this.broke=true;console.error(`Plot ${this.n} went wrong`,e)}}}}
  // ---- shapes. y is the middle of the shape, in metres from the floor
  box(w,h,d,color,x=0,y=h/2,z=0){return box(this.group,w,h,d,typeof color==='string'?mat(color):color,x,y,z)}
@@ -26,6 +26,10 @@ export class Plot{
  tick(f){this.ticks.push(this.safe(f))}
  send(data){this.world.net()?.send('plot',{n:this.n,d:data})}
  onMessage(f){this.msg.push(this.safe(f))}
+ // somebody has just come in (or gone). Tell them how things stand with p.send, if you are the one in charge of it
+ onJoin(f){this.joins.push(this.safe(f))}
+ onLeave(f){this.lefts.push(this.safe(f))}
+ here(pid){return this.people.some(q=>q.pid===pid)}
  save(data){this.last=data;this.world.keep('plot-'+this.n,data)}
  onSaved(f){this.saved.push(this.safe(f));if(this.last!==undefined)this.safe(f)(this.last)}
  get me(){return this.world.me()}
