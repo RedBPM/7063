@@ -105,3 +105,6 @@ body.racing #vcb{top:auto!important;bottom:14px!important}body.touch.racing #vcb
 /* darts */
 #dart p{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);margin:0;font-size:22px;font-weight:600;white-space:nowrap;text-shadow:0 1px 4px #000,0 0 9px #000}#dart .pl{position:absolute;right:22px;top:50%;width:58px;height:min(380px,58vh);transform:translateY(-50%);border:2px solid #a35bff;border-radius:12px;background:#0c0722d8;overflow:hidden;pointer-events:none}#dart .pl i{position:absolute;left:4px;right:4px;top:4px;height:calc(var(--p,0)*80%);border-radius:8px;background:#ff8a2a}#dart .pl.ok i{background:#3dff9a}#dart .pl b{position:absolute;left:0;right:0;top:calc(4px + 58%*.8);height:12%;border:2px solid #3dff9a;border-left:0;border-right:0;background:#3dff9a22}.touch #dart .pl{pointer-events:auto;touch-action:none}
 @media(max-width:700px){#dart p{bottom:74px;font-size:18px}}
+#covr .pop_{position:absolute;left:18px;bottom:70px;width:150px;height:110px;font-size:19px;white-space:normal;touch-action:none;background:#c2187add}
+body.playing #vcb{top:auto!important;bottom:12px!important}body.touch.playing #vcb{bottom:auto!important;top:10px!important}
+body.playing #room{display:none}

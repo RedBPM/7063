@@ -22,7 +22,7 @@ The building is 55 m by 48 m. Plots are 9 m wide and 8 m deep, in three rows of 
 
 **The big screen's YouTube setup (`engine/yt.js`) must stay as it is.** Don't change the player's host, settings or how a video starts, never draw anything over the player, and never add anything that blocks or skips adverts.
 
-**Plot 11's cabinets** are meant to be made playable one at a time. `CABINETS` in `plots/plot-11.js` lists them: give one a `play(p, cabinet)` and keep the game itself in its own file in `plots/plot-11/`.
+**Plot 11** holds the machines. Cover Charge is `plots/plot-11/machine.js` (the cabinet, the guns, who is playing), `cover.js` (the fight), `crooks.js` (who you shoot) and `places.js` (the levels: add a stop to `LEVELS` and check every enemy can be seen from where the players stand). `cabinetMaker` in `world/fun.js` still makes the small cabinets.
 
 ## Building on a plot
 
