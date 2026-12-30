@@ -19,6 +19,7 @@ Take a screenshot in the game to show Claude where you mean: the plot number and
 - Quiz questions (`engine/quiz-questions.json`): most are from the [Open Trivia Database](https://opentdb.com), tidied and put into British spelling. The file is shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - The tunes for the big screen's games (`engine/music/`) were played with [GeneralUser GS](https://github.com/mrbumpy409/GeneralUser-GS) by S. Christian Collins, using [SpessaSynth](https://github.com/spessasus/spessasynth_core).
 - `vendor/` holds three.js (MIT), nostr-tools (public domain) and the fonts (Open Font License).
+- The weight of things in The Tab is worked out by [Rapier](https://rapier.rs) 0.14 by Dimforge (`vendor/rapier`), Apache License 2.0.
 - Every game name, character, sign and pattern was made for this game.
 - Voice clean-up: RNNoise by Xiph.Org, packed by Jitsi (licence in `engine/voice/LICENSE.txt`)
 - The barman's lines in Last Orders (`engine/zom/say/`) are a computer voice, made with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0). No real person was recorded.
