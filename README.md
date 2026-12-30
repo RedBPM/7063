@@ -20,3 +20,4 @@ Take a screenshot in the game to show Claude where you mean: the plot number and
 - The tunes for the big screen's games (`engine/music/`) were played with [GeneralUser GS](https://github.com/mrbumpy409/GeneralUser-GS) by S. Christian Collins, using [SpessaSynth](https://github.com/spessasus/spessasynth_core).
 - `vendor/` holds three.js (MIT), nostr-tools (public domain) and the fonts (Open Font License).
 - Every game name, character, sign and pattern was made for this game.
+- Voice clean-up: RNNoise by Xiph.Org, packed by Jitsi (licence in `engine/voice/LICENSE.txt`)

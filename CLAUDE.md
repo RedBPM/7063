@@ -18,7 +18,7 @@ This is a shared game. Several friends build in it at once, each with their own 
 
 The top right corner of every screenshot says where the player is standing, such as `Plot 7  (x 1.2, z -0.5)`. Those are the same x and z you build with. `M` shows the map.
 
-The building is 55 m by 48 m. Plots are 9 m wide and 8 m deep, in three rows of four: 1 to 4 along the back wall, 9 to 12 nearest the doors. Bowling, the far row of arcade cabinets, the sofas and booths are in `world/fun.js`. The shelving unit and chalkboard are `world/corner.js`. The big screen and everything on it is `engine/screen.js`; Sunk! and beer pong are `engine/tablegames.js`. The pool table is `engine/table.js` and `engine/pool.js`.
+The building is 55 m by 48 m. Plots are 9 m wide and 8 m deep, in three rows of four: 1 to 4 along the back wall, 9 to 12 nearest the doors. Bowling, the far row of arcade cabinets, the sofas and booths are in `world/fun.js`. The shelving unit and chalkboard are `world/corner.js`. The big screen and everything on it is `engine/screen.js`; Sunk! and beer pong are `engine/tablegames.js`. The pool table is `engine/table.js` and `engine/pool.js`. Voice chat is `engine/voice.js` and `engine/talk.js`: recordings are never made, and must never be added.
 
 **The big screen's YouTube setup (`engine/yt.js`) must stay as it is.** Don't change the player's host, settings or how a video starts, never draw anything over the player, and never add anything that blocks or skips adverts.
 
