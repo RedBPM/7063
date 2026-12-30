@@ -2,30 +2,6 @@
 import {THREE,NEON,rnd,rr,canvas,texture,mat,glow,put,box,cyl,neonText,picture,pool,join} from './kit.js';
 import {TV} from '../engine/room.js';
 // ---------- ten-pin bowling: four full-length lanes down the west wall
-export function buildBowling(scene,solid){
- const g=new THREE.Group();scene.add(g);const X0=-23.5,PIT=1.75,FOUL=-1.8,HEAD=FOUL-18.29,W=1.05,xs=[-1.5,-.5,.5,1.5].map(i=>X0+i*PIT);
- const wood=canvas(256,2048,(c,w,h)=>{for(let i=0;i<13;i++){c.fillStyle=`hsl(${rr(30,36)},${rr(52,64)}%,${rr(52,62)}%)`;c.fillRect(i*w/13,0,w/13+1,h);c.fillStyle='rgba(60,30,5,.35)';c.fillRect(i*w/13,0,1.4,h)}
-  const m=h/18.29;c.fillStyle='#2a0f52';for(let i=0;i<7;i++){const x=(i+.5)*w/7,y=h-(4.6-Math.abs(i-3)*.32+.6)*m;c.beginPath();c.moveTo(x,y-.35*m);c.lineTo(x+9,y+.1*m);c.lineTo(x-9,y+.1*m);c.fill()}c.fillStyle='#ff3fa4';c.fillRect(0,h-6,w,6)});
- const lane=new THREE.MeshStandardMaterial({map:texture(wood),roughness:.18}),ap=new THREE.MeshStandardMaterial({map:texture(canvas(512,512,(c,w,h)=>{for(let i=0;i<40;i++){c.fillStyle=`hsl(${rr(26,32)},55%,${rr(40,48)}%)`;c.fillRect(i*w/40,0,w/40+1,h)}}),4,1),roughness:.25}),gut=mat('#1b1830',.45,.3),dk=mat('#120c26',.6);
- const fl=(w,d,m,x,y,z)=>{const q=put(g,new THREE.PlaneGeometry(w,d),m,x,y,z);q.rotation.x=-Math.PI/2;return q};
- fl(7.1,4.5,ap,X0,.03,FOUL+2.25);box(g,7.1,.03,.05,dk,X0,.015,FOUL+4.5);
- const pinG=new THREE.LatheGeometry([[0,0],[.026,0],[.046,.06],[.06,.115],[.046,.19],[.024,.25],[.026,.285],[.032,.33],[.022,.37],[0,.381]].map(q=>new THREE.Vector2(...q)),14),pins=new THREE.InstancedMesh(pinG,mat('#fbf8f0',.25),40),band=new THREE.InstancedMesh(new THREE.CylinderGeometry(.0262,.0262,.014,12),mat('#d3203a',.4),40),M4=new THREE.Matrix4();let n=0;
- xs.forEach((x,i)=>{fl(W,18.29+1.1,lane,x,.034,FOUL-(18.29+1.1)/2);for(const s of[-1,1]){fl(.24,19.4,gut,x+s*(W/2+.12),.006,FOUL-9.7);box(g,.03,.02,19.4,glow(i%2?NEON.cyan:NEON.pink,1.3),x+s*(W/2+.255),.03,FOUL-9.7)}box(g,.18,.14,19.4,dk,x+PIT/2,.06,FOUL-9.7);
-  for(let r=0;r<4;r++)for(let k=0;k<=r;k++){const px=x+(k-r/2)*.3048,pz=HEAD-r*.264;pins.setMatrixAt(n,M4.makeTranslation(px,.036,pz));band.setMatrixAt(n++,M4.makeTranslation(px,.036+.262,pz))}
-  // the screen over each lane
-  picture(g,1.5,.62,(c,w,h)=>{c.fillStyle='#0a0630';c.fillRect(0,0,w,h);c.strokeStyle='#19e3ff';c.lineWidth=5;c.strokeRect(5,5,w-10,h-10);c.fillStyle='#ffe14a';c.font=`600 ${h*.34}px Oswald`;c.textAlign='center';c.fillText('LANE '+(i+1),w/2,h*.4);c.fillStyle='#fff';c.font=`600 ${h*.22}px Oswald`;c.fillText('COMING SOON',w/2,h*.76)},{px:260,x,y:2.75,z:FOUL+.6}).rotation.x=.16;cyl(g,.015,.015,4.4,dk,x,5.3,FOUL+.58,5)});
- g.add(pins,band);pins.frustumCulled=band.frustumCulled=false;
- // the board that hides the pin machines
- picture(g,7.1,2.3,(c,w,h)=>{const q=c.createLinearGradient(0,0,0,h);q.addColorStop(0,'#12063a');q.addColorStop(1,'#ff3fa4');c.fillStyle=q;c.fillRect(0,0,w,h);c.fillStyle='#ffe14a';c.beginPath();c.arc(w/2,h*.9,h*.62,Math.PI,0);c.fill();c.strokeStyle='#12063a';for(let i=0;i<6;i++){c.lineWidth=3+i*2.4;c.beginPath();c.moveTo(0,h*(.5+i*.085));c.lineTo(w,h*(.5+i*.085));c.stroke()}
-  for(const s of[-1,1]){c.fillStyle='#fff';for(let k=0;k<3;k++){const x=w/2+s*(w*.2+k*w*.09),y=h*.86;c.beginPath();c.ellipse(x,y-h*.14,h*.075,h*.17,0,0,7);c.ellipse(x,y-h*.38,h*.04,h*.075,0,0,7);c.fill();c.fillRect(x-h*.03,y-h*.4,h*.06,h*.2);c.fillStyle='#d3203a';c.fillRect(x-h*.034,y-h*.31,h*.068,h*.026);c.fillStyle='#fff'}}c.fillStyle='#19122f';c.beginPath();c.arc(w/2,h*.62,h*.24,0,7);c.fill();c.fillStyle='#6d5bd0';for(const[a,b]of[[-.05,-.1],[.05,-.12],[.02,0]]){c.beginPath();c.arc(w/2+a*h,h*(.6+b),h*.028,0,7);c.fill()}},{px:180,x:X0,y:1.85,z:HEAD-1.25});
- box(g,7.1,.12,.5,dk,X0,.72,HEAD-1.1);fl(7.1,3,mat('#07040f',1),X0,.004,HEAD-1.6);
- {const s=neonText('Ten Pin',{color:NEON.orange,size:1.7});s.position.set(X0,4.2,HEAD-1.2);g.add(s)}
- // ball returns, and a rack
- const bc=[NEON.pink,NEON.cyan,NEON.green,NEON.orange,NEON.purple,'#e8262a'].map(k=>mat(k,.08,.1)),bg=new THREE.SphereGeometry(.108,18,12);
- for(const x of[xs[0]+PIT/2,xs[2]+PIT/2]){const z=FOUL+2.9;box(g,.62,.5,1.5,mat('#3a1c78',.3),x,.28,z);box(g,.66,.05,1.54,mat('#d8d8e4',.2,.8),x,.555,z);for(let i=0;i<5;i++)put(g,bg,bc[i%6],x+(i%2?.13:-.13),.68,z-.55+i*.27);solid(x,z,.7,1.6)}
- {const z=7.15;box(g,5.4,.9,.5,mat('#221046',.5),X0,.45,z);for(const y of[.5,.95])box(g,5.5,.05,.56,mat('#6b5bd6',.4),X0,y,z);for(let i=0;i<20;i++)put(g,bg,bc[(i*5)%6],X0-2.5+i*.263,1.08,z);solid(X0,z,5.5,.6)}
- solid(X0,FOUL-11,7.6,22);for(const[z,k]of[[-6,NEON.orange],[-14,NEON.pink],[1,NEON.orange]])pool(g,k,X0,z,7,8,.28);
- join(g)}
 // ---------- arcade cabinets. All made-up games, drawn here
 const GAMES=[['STAR HOPPER','#2a62ff','#ffe14a',0],['TURBO TOAST','#ff5a2a','#fff3b0',1],['MEGA MOLE','#2fae5a','#ffd23f',2],['NEON KNUCKLES','#d31f7a','#19e3ff',3],['LASER LLAMA','#7a35e0','#3dff9a',4],['BUBBLE BANDIT','#0fa3b8','#ff9ad5',5],['ROBO RODEO','#c22a2a','#ffd23f',2],['CAPTAIN CUSTARD','#e0a000','#7a1fa0',1],['MOON MINER','#28406e','#b9d4ff',0],['DISCO DINO','#1aa06a','#ff3fa4',5]];
 function atlas(f){return canvas(2048,2048,(c,W)=>{const S=W/4;GAMES.forEach(([name,a,b,k],i)=>{c.save();c.translate((i%4)*S,(i/4|0)*S);
