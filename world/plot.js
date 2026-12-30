@@ -30,8 +30,11 @@ export class Plot{
  onJoin(f){this.joins.push(this.safe(f))}
  onLeave(f){this.lefts.push(this.safe(f))}
  here(pid){return this.people.some(q=>q.pid===pid)}
- save(data){this.last=data;this.world.keep('plot-'+this.n,data)}
- onSaved(f){this.saved.push(this.safe(f));if(this.last!==undefined)this.safe(f)(this.last)}
+ // slot: for keeping several notes, each on its own (letters or numbers). onSaved gets it as the second thing
+ save(data,slot){this.world.keep('plot-'+this.n+(slot==null?'':'.'+slot),data);this.kept(data,slot)}
+ // it has arrived, from here or from somebody else. Nothing happens if it is what we already had
+ kept(data,slot){const was=slot==null?this.last:this.slots?.[slot];if(JSON.stringify(was)===JSON.stringify(data))return;if(slot==null)this.last=data;else(this.slots??={})[slot]=data;this.saved.forEach(f=>f(data,slot))}
+ onSaved(f){this.saved.push(this.safe(f));if(this.last!==undefined)this.safe(f)(this.last);for(const k in this.slots||{})this.safe(f)(this.slots[k],k)}
  get me(){return this.world.me()}
  get people(){return this.world.people()}
  say(title,text=''){this.world.toast(title,text)}

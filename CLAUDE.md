@@ -22,7 +22,9 @@ The building is 55 m by 48 m. Plots are 9 m wide and 8 m deep, in three rows of 
 
 **The big screen's YouTube setup (`engine/yt.js`) must stay as it is.** Don't change the player's host, settings or how a video starts, never draw anything over the player, and never add anything that blocks or skips adverts.
 
-**Plot 11** holds the machines. Cover Charge is `plots/plot-11/machine.js` (the cabinet, the guns, who is playing), `cover.js` (the fight), `crooks.js` (who you shoot) and `places.js` (the levels: add a stop to `LEVELS` and check every enemy can be seen from where the players stand). `cabinetMaker` in `world/fun.js` still makes the small cabinets.
+**Plot 11** holds the machines. Cover Charge is `plots/plot-11/machine.js` (the cabinet, the guns, who is playing), `cover.js` (the fight), `crooks.js` (who you shoot) and `places.js` (the levels: add a stop to `LEVELS` and check every enemy can be seen from where the players stand). Rack Attack is `rack.js` and the air hockey table is `hockey.js`. `cabinetMaker` in `world/fun.js` still makes the small cabinets.
+
+**Plot 12** is the claw machine (`plots/plot-12/claw.js`), the photo booth (`booth.js`) and the little studio that draws characters for photos (`studio.js`). The prizes people win and wear are in `engine/prizes.js`: to add one, put it in `PRIZES` with a new id, and never change an id that is already there. The photo booth only ever shows game characters. Never add a real camera.
 
 ## Building on a plot
 
@@ -67,7 +69,7 @@ export default {name:'Four in a Row', by:'Your name', build(p){
 
 Everybody's browser runs the same plot. Nothing is shared unless you send it.
 
-- `p.save(data)` shares something and remembers it for next time (a board, a high score). One small object per plot, and it replaces the last one. `p.onSaved(data=>...)` gets it, on your own screen as well, so do the drawing there.
+- `p.save(data)` shares something and remembers it for next time (a board, a high score). One small object per plot, and it replaces the last one. `p.onSaved(data=>...)` gets it, on your own screen as well, so do the drawing there. For several notes, `p.save(data,'a')` keeps each under its own name, and `p.onSaved((data,name)=>...)` says which.
 - `p.send(data)` and `p.onMessage((data,from)=>...)` are for things that only matter now (a sound, a ball moving). Yours don't come back to you. Keep it under about 10 a second.
 - `p.quick(data)` is for things that are out of date a moment later (a ball on its way). Up to about 15 a second. It arrives through `p.onMessage` too.
 - **Some friends can't connect straight to each other.** Then everything goes round by public relays, about one parcel a second, and `p.quick` only delivers the newest. Send what will happen (where the ball starts and how fast) and let every screen work it out, rather than streaming it. Test it: make every `RTCPeerConnection` use `iceTransportPolicy:'relay'`.
