@@ -55,6 +55,7 @@ export default {name:'Four in a Row', by:'Your name', build(p){
 | The E button | `p.use({x,z,r,label,go})` |
 | Clicking | `p.click(object,hit=>{...})`. `hit.point` is in building metres, so take away `p.at.x` and `p.at.z` |
 | Camera | `p.look([from],[to])` leans the player in, `p.unlook()` gives it back |
+| A game with its own view | `p.game({view(from,to,shape){from.set(0,1.6,2);to.set(0,1,0);return 50}, down(w){}, move(w){}, up(w){}, key(k,down){}, esc(){p.stop()}, pose(){return{x:0,z:2,y:0}}, left(){}})`. It has the mouse and keys until `p.stop()`. `w.x` and `w.y` go from -1 to 1. Escape and the Leave button call `esc`. `pose` is where the others see the player standing |
 | Every frame | `p.tick((time,dt)=>{...})` |
 | People | `p.me` is `{pid,name}`, `p.people` is everybody with their positions, `p.say(title,text)` shows a message |
 
@@ -68,6 +69,8 @@ Everybody's browser runs the same plot. Nothing is shared unless you send it.
 
 - `p.save(data)` shares something and remembers it for next time (a board, a high score). One small object per plot, and it replaces the last one. `p.onSaved(data=>...)` gets it, on your own screen as well, so do the drawing there.
 - `p.send(data)` and `p.onMessage((data,from)=>...)` are for things that only matter now (a sound, a ball moving). Yours don't come back to you. Keep it under about 10 a second.
+- `p.quick(data)` is for things that are out of date a moment later (a ball on its way). Up to about 15 a second. It arrives through `p.onMessage` too.
+- **Some friends can't connect straight to each other.** Then everything goes round by public relays, about one parcel a second, and `p.quick` only delivers the newest. Send what will happen (where the ball starts and how fast) and let every screen work it out, rather than streaming it. Test it: make every `RTCPeerConnection` use `iceTransportPolicy:'relay'`.
 - Work out results on one person's screen (whoever's turn it is) and send the result. Don't let each browser roll its own dice.
 - Expect people to join half way through and to leave without warning.
 

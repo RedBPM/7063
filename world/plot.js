@@ -31,6 +31,13 @@ export class Plot{
  get me(){return this.world.me()}
  get people(){return this.world.people()}
  say(title,text=''){this.world.toast(title,text)}
+ // the player starts a game here: it has the view, the mouse and the keys until p.stop(). o: {view(from,to,shape) sets the two points
+ // and gives back how wide the view is, down/move/up(where), key(name,down), esc() for Escape and the Leave button, pose(), left()}
+ game(o){const a=this.at,s={};for(const k in o)s[k]=typeof o[k]==='function'?this.safe(o[k]):o[k];const v=s.view;s.view=(f,t,...r)=>{const w=v(f,t,...r);f.x+=a.x;f.z+=a.z;t.x+=a.x;t.z+=a.z;return w};if(s.pose){const q=s.pose;s.pose=()=>{const m=q();return m&&{...m,x:+(m.x+a.x).toFixed(2),z:+(m.z+a.z).toFixed(2)}}}s.plot=this;this.world.play(s)}
+ stop(){if(this.playing)this.world.unplay()}
+ get playing(){return this.world.playing()?.plot===this}
+ // for things that are out of date a moment later: about 15 a second to people with a direct link, one a second to the others
+ quick(data,key='q'){const n=this.world.net();if(!n)return;let far=false;for(const p of n.peers.values())if(!n.hand(p,'pq',{n:this.n,d:data}))far=true;if(far)n.post('pq',{n:this.n,d:data},{key:this.n+key})}
  // move the player's view to look at something (a board on a table, say), and give it back
  look(from,to,onLeave){const a=this.at;this.world.look({p:[a.x+from[0],from[1],a.z+from[2]],to:[a.x+to[0],to[1],a.z+to[2]],leave:onLeave&&this.safe(onLeave)})}
  unlook(){this.world.look(null)}
