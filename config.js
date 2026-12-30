@@ -1,6 +1,6 @@
 // The few things the whole game shares. Change the name here and it changes everywhere.
 export const NAME='7063 WAREHOUSE';
-export const VERSION='v0.8 - Prizes and Pucks';
+export const VERSION='v0.9 - Speak Up';
 // Fingerprints of the only passcodes that work. Get one by opening the game with ?setup on the end of its address. Never put a passcode itself here.
 // If this were empty, any passcode would work.
 export const PASSCODES=['870c0881bc41810760c63827c7583f6b','1f8e015877da49c2c1513faf0cbac014'];

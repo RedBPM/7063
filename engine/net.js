@@ -10,6 +10,8 @@ export const rid=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toS
 export const tidy=w=>w.normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');
 // wins ('w-') and unlocks ('u-') only ever add up: mixing a newer copy with an older one keeps the higher count and everything unlocked
 // 'z-' is Last Orders (best round, kills, headshots), 'b-' is beer pong wins, 'x-' the best shootout time, 'g-' Split the G (wins, closest), 'q-' the quiz (wins, right answers), 's-' best at Snake, 'v-' Fruits v Zombies (levels won, longest Lock-In, levels won cleanly), 'r-' Block Breaker (best score, games played)
+// the feedback board's notes, the only thing that isn't locked: they go in a public file anyway (world/feedback.js)
+const OPEN=/^n-[0-9a-f]{16}$/;
 const PASS=/^(zs|zm|p|pp|va|vl|vn|pq)$/; // what may go through a friend, or in a parcel
 const SUM=/^[wubxgqsvraz]-/,both=(a,b)=>[...new Set([...(a||[]),...(b||[])])],most=(a,b)=>{const o={...(b||{})};for(const k in a||{})o[k]=Math.max(a[k]||0,o[k]??-1e12);return o},mix=(k,n,o)=>k[0]==='a'?{...n,s:most(n.s,o.s)}:k[0]==='x'?{...n,t:Math.min(n.t||1e9,o.t||1e9)}:k[0]==='g'?{...n,w:Math.max(n.w||0,o.w||0),b:Math.min(n.b??99,o.b??99)}:k[0]==='s'?{...n,b:Math.max(n.b||0,o.b||0)}:k[0]==='r'?{...n,b:Math.max(n.b||0,o.b||0),p:Math.max(n.p||0,o.p||0)}:k[0]==='v'?{...n,l:Math.max(n.l||0,o.l||0),e:Math.max(n.e||0,o.e||0),cl:(n.cl|0)|(o.cl|0)}:k[0]==='z'?{...n,b:Math.max(n.b||0,o.b||0),k:Math.max(n.k||0,o.k||0),h:Math.max(n.h||0,o.h||0)}:k[0]==='q'?{...n,w:Math.max(n.w||0,o.w||0),r:Math.max(n.r||0,o.r||0)}:k[0]==='w'||k[0]==='b'?{...n,w:Math.max(n.w||0,o.w||0),p:Math.max(n.p||0,o.p||0)}:{...n,c:both(n.c,o.c),s:both(n.s,o.s),k:both(n.k,o.k),e:both(n.e,o.e),t:both(n.t,o.t),a:both(n.a,o.a),y:Math.max(n.y||0,o.y||0),l:Math.max(n.l||0,o.l||0),f:Math.max(n.f||0,o.f||0),h:Math.max(n.h||0,o.h||0),o:Math.max(n.o||0,o.o||0)};
 export class Net{
@@ -27,7 +29,7 @@ export class Net{
  async open(s){const u=un64(s);return JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},this.key,u.slice(12))))}
  pubAll(ev,only){const s=JSON.stringify(['EVENT',ev]);for(const w of only?[only]:this.ws.values())if(w.readyState===1)w.send(s)}
  async relay(o){if(!this.key)return;o.f=this.sid;o.i=rid();const ev=finalizeEvent({kind:LIVE,created_at:Math.floor(Date.now()/1000),tags:[],content:await this.seal(o)},this.sk);this.pubAll(ev)}
- async inbound(ev,w){if(!ev||this.seen.has(ev.id)&&ev.kind===LIVE||ev.pubkey!==this.pub)return;this.seen.add(ev.id);if(this.seen.size>4000)this.seen=new Set([...this.seen].slice(-1500));let o;try{o=await this.open(ev.content)}catch{return}
+ async inbound(ev,w){if(!ev||this.seen.has(ev.id)&&ev.kind===LIVE||ev.pubkey!==this.pub)return;this.seen.add(ev.id);if(this.seen.size>4000)this.seen=new Set([...this.seen].slice(-1500));let o;try{if(ev.kind===KEEP&&ev.content[0]==='{'){o=JSON.parse(ev.content);if(!OPEN.test(o.k)||!Number.isFinite(o.u))return}else o=await this.open(ev.content)}catch{return}
   if(ev.kind===KEEP){(w.has=w.has||new Set()).add(o.k+':'+o.u);this.merge(o);return}
   if(o.f===this.sid||o.to&&o.to!==this.sid||this.closed)return;this.route(o)}
  // ---- kept documents (messages, results). Newest version of each wins
@@ -36,7 +38,7 @@ export class Net{
    if(lost){const k=o.k;setTimeout(()=>{const q=this.docs.get(k);if(!this.closed&&q&&q.u===nw.u)this.keep(k,q.d)},800+Math.random()*2500)}return true}
   if(c&&c.u>=o.u)return false;this.docs.set(o.k,o);this.emit('doc',o);return true}
  async keep(k,d,share=true){const c=this.docs.get(k);if(c?.d&&d&&SUM.test(k))d=mix(k,d,c.d);const o={k,d,u:Math.max(Date.now(),(c?.u||0)+1)};this.docs.set(k,o);this.emit('doc',o);if(share)this.send('doc',o);this.pubAll(await this.sealDoc(o));return o}
- async sealDoc(o){return finalizeEvent({kind:KEEP,created_at:Math.floor(o.u/1000),tags:[['d','aw-'+o.k]],content:await this.seal(o)},this.sk)}
+ async sealDoc(o){return finalizeEvent({kind:KEEP,created_at:Math.floor(o.u/1000),tags:[['d','aw-'+o.k]],content:OPEN.test(o.k)?JSON.stringify({k:o.k,d:o.d,u:o.u}):await this.seal(o)},this.sk)}
  async refill(w){if(w.readyState!==1)return;let n=0;for(const o of this.docs.values())if(!w.has?.has(o.k+':'+o.u)&&n++<40)this.pubAll(await this.sealDoc(o),w)}
  // ---- people
  hello(to){this.relay({t:'hi',to,me:this.me})}
