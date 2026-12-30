@@ -1,0 +1,10 @@
+// A brain in a jar, on the shelving unit. It has a slow pulse. Looking after it leads somewhere else.
+import * as THREE from 'three';
+export function brain(low){const g=new THREE.Group();const M=(c,r,m=0,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,...o}),add=(q,m,x,y,z)=>{const e=new THREE.Mesh(q,m);e.position.set(x,y,z);e.castShadow=true;e.receiveShadow=true;g.add(e);return e};
+ const wd=M('#5a3018',.5),br=M('#b08a3e',.3,.9);
+ add(new THREE.CylinderGeometry(.070,.076,.020,28),wd,0,.010,0);add(new THREE.CylinderGeometry(.071,.071,.004,28),br,0,.022,0);
+ // two halves, folded over and over
+ const n=low?40:90,s=new THREE.SphereGeometry(1,n,n*.7|0),P=s.attributes.position,C=new Float32Array(P.count*3),sn=Math.sin,v=new THREE.Vector3();for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i);const z=Math.abs(v.z),a=v.x*11+sn(v.y*8+z*5)*2.1+sn(z*9-v.x*6)*1.5,b=v.y*12+sn(z*9+v.x*7)*2.0,c=z*13+sn(v.x*9-v.y*8)*2.2,f=Math.pow(Math.abs(sn(a+sn(b)*1.5)*.55+sn(c+sn(a)*1.4)*.45),.5),gap=Math.exp(-((v.z/.06)**2))*(v.y>-.5?1:0),k=.86+.15*f-.34*gap,fl=v.y<-.25?1-(-.25-v.y)*.55:1;P.setXYZ(i,v.x*k*.056,v.y*k*fl*.040,v.z*k*.047);const q=(.30+.70*f)*(1-gap*.75);C[i*3]=.74*q+.05;C[i*3+1]=.27*q+.01;C[i*3+2]=.28*q+.015}s.setAttribute('color',new THREE.BufferAttribute(C,3));s.computeVertexNormals();
+ const bm=M('#ffffff',.32,0,{vertexColors:true,emissive:'#ff3a4a',emissiveIntensity:.10}),b=add(s,bm,0,.080,0);b.rotation.y=.25;const stem=add(new THREE.CylinderGeometry(.011,.006,.026,10),M('#9a4a48',.4),.010,.040,0);stem.castShadow=false;
+ const pf=[[.0605,.024],[.0605,.105],[.056,.128],[.042,.147],[.022,.156],[0,.158]].map(p=>new THREE.Vector2(...p)),gl=new THREE.Mesh(new THREE.LatheGeometry(pf,30),new THREE.MeshPhysicalMaterial({color:'#d8ffd0',roughness:.04,metalness:0,transparent:true,opacity:.16,side:2,depthWrite:false,envMapIntensity:1.6}));g.add(gl);add(new THREE.SphereGeometry(.0085,14,10),br,0,.165,0);
+ b.onBeforeRender=()=>{const t=performance.now()/1000,p=Math.max(0,Math.sin(t*2.1))**6+.6*Math.max(0,Math.sin(t*2.1-.75))**8;b.scale.setScalar(1+.030*p);bm.emissiveIntensity=(g.userData.on?.30:.04)+.16*p};return g}
