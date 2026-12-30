@@ -1,5 +1,8 @@
 // Air hockey. Each player's own computer looks after the puck while it is on their half, and hands it over as it crosses the middle, so
 // your own hits are always spot on, however slow the link is.
+// What happens in the other half is never guessed. Whoever has the puck sends a diary (every hit and bounce, with the time), and everybody
+// else plays it back a moment behind. The gap that leaves, between the puck going over the middle and the first news of it, is filled by
+// letting it glide on a little slower than it really went, so that it reaches the other mallet just as the news of the hit arrives.
 import {THREE,canvas,texture} from '../../world/kit.js';
 import * as B from '../../engine/blips.js';
 import * as A from '../../engine/audio.js';
@@ -16,43 +19,85 @@ export function hockey(p,mx,mz){
  p.solid(mx,mz,L+.35,D+.35);p.floorGlow('#a35bff',mx,mz,4.4,3.4);
  const mal=i=>{const o=p.keepLoose(new THREE.Group()),m=p.mat(COL[i],.25);const a=(r0,r1,h,y)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(r0,r1,h,28),m);q.position.y=y;o.add(q)};a(MR,MR,.022,.011);a(.03,MR*.86,.018,.031);a(.024,.028,.045,.06);const k=new THREE.Mesh(new THREE.SphereGeometry(.028,18,12),m);k.position.y=.085;o.add(k);g.add(o);return o},M=[mal(0),mal(1)],puck=p.keepLoose(new THREE.Group());{const a=new THREE.Mesh(new THREE.CylinderGeometry(PR,PR,.014,30),p.mat('#e0263f',.3));a.position.y=.008;const b=new THREE.Mesh(new THREE.TorusGeometry(PR*.62,.004,6,26),p.glow('#fff',1.4));b.rotation.x=Math.PI/2;b.position.y=.016;puck.add(a,b)}g.add(puck);
  // ---------- the game. S: {at, p: two of {pid, name} or null, bot, ph, sc}. Side 0 is the left end
- const cam=p.world.cam();let S=null,T=0,me=-1,P={x:0,z:0,vx:0,vz:0},own=0,m=[{x:-.8,z:0,vx:0,vz:0,tx:-.8,tz:0},{x:.8,z:0,vx:0,vz:0,tx:.8,tz:0}],hold=0,still=0,qT=0,sk='',since=0,joint=0,msg=null;
+ const cam=p.world.cam();let S=null,T=0,me=-1,P={x:0,z:0,vx:0,vz:0},own=0,turn=0,mode='live',st=[null,null],F=null,err=[0,0],Rh=.22,evN=0,diary=[],trail=[],shown={x:0,z:0},m=[{x:-.8,z:0,vx:0,vz:0,tx:-.8,tz:0},{x:.8,z:0,vx:0,vz:0,tx:.8,tz:0}],hold=0,still=0,qT=0,sk='',since=0,msg=null;
  const side=i=>i?1:-1,mine=()=>S?.p.findIndex(q=>q?.pid===p.me.pid)??-1,vol=()=>B.from(cam,p.at.x+mx,p.at.z+mz,me>=0?20:4),boss=()=>S&&(S.p[0]?.pid===p.me.pid||S.p[1]?.pid===p.me.pid&&!p.here(S.p[0]?.pid)),tell=()=>p.send({k:'hs',s:S});
- const serve=i=>{P={x:side(i)*.35,z:0,vx:0,vz:0};own=i;hold=.7;joint=0};
+ const serve=i=>{P={x:side(i)*.35,z:0,vx:0,vz:0};own=i;still=0;err=[0,0]};
+ // ---- the diary. A line: [number, what, when, x, z, speed x, speed z, turn, how hard]. What: 0 the puck is put down or taken over, 1 a
+ // bounce, 2 a mallet hit it, 3 it went over the middle, 4 a goal. A turn is one spell in one half
+ const lone=()=>S&&(S.bot||S.ph==='wait'),live=()=>me>=0&&(lone()||mode==='live'),r3=v=>+(+v).toFixed(3);
+ const note=(w,h=0,P_=P,n=turn)=>{diary.push([++evN,w,r3(T),r3(P_.x),r3(P_.z),r3(P_.vx),r3(P_.vz),n,r3(h)]);const old=diary.findIndex(e=>e[2]>T-1.6);if(old>0)diary.splice(0,Math.min(old,diary.length-3));if(diary.length>16)diary.splice(0,diary.length-16)};
+ const far=()=>!!p.world.net()?.far?.().length;
+ const pack=()=>{const w=far()?1.3:.13,L=trail.filter(q=>q[0]>T-w);return{k:'hm',at:S.at,i:me,t:r3(T),n:turn,o:own,m:L.filter((q,i)=>w<1||i%2===L.length%2||i===L.length-1).slice(-14),e:diary}};
+ // starting a game: everybody begins from the same place
+ const begin=i=>{turn=0;diary=[];trail=[];st=[null,null];F=null;serve(i);mode=me>=0&&(lone()||i===me)?'live':'follow';if(live())note(0)};
+ // somebody else's diary, and how far through it we have read
+ const read=q=>{const i=q.i?1:0,t=+q.t;if(!Number.isFinite(t)||!Array.isArray(q.e)||!Array.isArray(q.m))return;const s=st[i]??={ev:[],m:[],off:T-t,ph:t-.08,late:.02,id:0,n:0};const a=T-t;if(Math.abs(a-s.off)>3){s.off=a;s.ph=t-.1;s.ev=[];s.m=[];s.id=0}s.off=Math.min(s.off,a);s.late=Math.max(s.late,a-s.off);
+  const was=mode==='follow'&&(S.bot||own===i)&&spot(s);for(const e of q.e.slice(0,16))if(Array.isArray(e)&&e.length>8&&e.every(Number.isFinite)&&e[0]>s.id){s.id=e[0];s.ev.push(e)}if(s.ev.length>60)s.ev.splice(0,s.ev.length-60);const lt=s.m.at(-1)?.[0]??-9e9;for(const e of q.m.slice(0,16))if(Array.isArray(e)&&e.length>2&&e.every(Number.isFinite)&&e[0]>lt)s.m.push(e);if(s.m.length>50)s.m.splice(0,s.m.length-50);
+  s.n=Math.max(s.n,q.n|0);if(was){const b=spot(s);if(b){err[0]+=was.x-b.x;err[1]+=was.z-b.z}}
+  // we have lost our place (only just arrived, or something never came): start again from what they say
+  if((q.n|0)>turn+1||(q.n|0)>turn&&!s.ev.some(e=>e[7]===turn||e[7]===(q.n|0)&&e[1]===0)||!lone()&&me<0&&mode!=='follow'&&T-(F?.at||0)>5){if(me>=0&&(q.o?1:0)===me)return;turn=q.n|0;own=q.o?1:0;mode='follow';F=null;s.done=s.id-1}};
+ const glide=(e,d)=>{const k=(1-Math.exp(-.30*d))/.30;return[e[3]+e[5]*k,e[4]+e[6]*k]};
+ // where the diary says the puck was at the moment we have read up to
+ const spot=s=>{let a=null,b=null;for(const e of s.ev){if(e[7]<turn)continue;if(e[7]>turn&&e[1]!==3)break;if(e[2]<=s.ph)a=e;else{b=e;break}}if(!a)return null;let[x,z]=glide(a,s.ph-a[2]);if(b&&b[1]!==0&&b[2]>a[2]){const[u,v]=glide(a,b[2]-a[2]),k=(s.ph-a[2])/(b[2]-a[2]);x+=(b[3]-u)*k;z+=(b[4]-v)*k}return{x:cl(x,-L/2-PR*2,L/2+PR*2),z:cl(z,-D/2+PR,D/2-PR),a}};
  function press(){A.unlock();if(me>=0){play();return}if(S&&S.ph==='play'&&S.p.filter(Boolean).length>1&&!S.bot){p.say('Air hockey is on',S.p.map(q=>q.name).join(' v '));return}
-  if(S?.ph==='wait'){const i=S.p[0]?1:0;const q=[...S.p];q[i]={pid:p.me.pid,name:nm(p.me.name)};S={...S,rev:S.rev+1,p:q,ph:'play',sc:[0,0],first:Math.random()*2|0};me=i;tell();serve(S.first);play();return}
+  if(S?.ph==='wait'){const i=S.p[0]?1:0;const q=[...S.p];q[i]={pid:p.me.pid,name:nm(p.me.name)};S={...S,rev:S.rev+1,p:q,ph:'play',sc:[0,0],first:Math.random()*2|0};me=i;tell();begin(S.first);play();return}
   if(S?.ph==='play'&&S.bot){p.say(`${S.p[0].name} is playing the computer`,'Have a go when they finish');return}
-  const bot=n=>{S={at:Date.now(),rev:1,ph:'play',p:[{pid:p.me.pid,name:nm(p.me.name)},{pid:'bot',name:['Slidey Sid','Rapid Rita','The Wall'][n]}],bot:n+1,sc:[0,0],first:0};me=0;tell();serve(0);play()};p.world.ask('Air hockey','First to 7 wins.',[...(p.people.length>1?[['Play somebody here',()=>{S={at:Date.now(),rev:1,ph:'wait',p:[{pid:p.me.pid,name:nm(p.me.name)},null],bot:0,sc:[0,0]};me=0;tell();p.say('Waiting for somebody','They can walk up and press E');play()}]]:[]),['Slidey Sid, easy',()=>bot(0)],['Rapid Rita, medium',()=>bot(1)],['The Wall, hard',()=>bot(2)],['Not now',()=>{}]])}
+  const bot=n=>{S={at:Date.now(),rev:1,ph:'play',p:[{pid:p.me.pid,name:nm(p.me.name)},{pid:'bot',name:['Slidey Sid','Rapid Rita','The Wall'][n]}],bot:n+1,sc:[0,0],first:0};me=0;tell();begin(0);play()};p.world.ask('Air hockey','First to 7 wins.',[...(p.people.length>1?[['Play somebody here',()=>{S={at:Date.now(),rev:1,ph:'wait',p:[{pid:p.me.pid,name:nm(p.me.name)},null],bot:0,sc:[0,0]};me=0;tell();begin(0);p.say('Waiting for somebody','They can walk up and press E');play()}]]:[]),['Slidey Sid, easy',()=>bot(0)],['Rapid Rita, medium',()=>bot(1)],['The Wall, hard',()=>bot(2)],['Not now',()=>{}]])}
  const ray=new THREE.Raycaster();function aim(w){if(me<0)return;ray.setFromCamera({x:w.x,y:w.y},cam);const o=ray.ray.origin,d=ray.ray.direction,k=(TOP+.02-o.y)/d.y;if(!(k>0))return;const x=o.x+d.x*k-p.at.x-mx,z=o.z+d.z*k-p.at.z-mz,q=m[me],s=side(me);q.tx=cl(x*s,MR*.4,L/2-MR)*s;q.tz=cl(z,-D/2+MR,D/2-MR)}
  function play(){me=mine();if(me<0)return;p.game({k:10,view(f,t,asp){const s=side(me<0?0:me),po=asp<1;f.set(mx+s*(L/2+(po?.95:.62)),po?2.35:1.86,mz);t.set(mx-s*(po?.1:.10),TOP+(po?0:.12),mz);return po?62:61},move:aim,down:aim,up(){},key(){},pose:()=>({x:mx+side(me)*(L/2+.48),z:mz+cl(m[me<0?0:me].z,-.35,.35),y:me?Math.PI/2:-Math.PI/2,p:-.4}),esc(){p.stop()},left(){const i=me;me=-1;if(S&&S.ph!=='over'){p.send({k:'hx',at:S.at});S=null;since=T}p.world.place(p.at.x+mx+side(i<0?0:i)*(L/2+.75),p.at.z+mz+.9,i?Math.PI/2:-Math.PI/2)}})}
- function goal(i){if(!S||S.ph!=='play')return;S.sc[i]++;S.rev++;const v=vol();B.tune(S.sc[i]>=WIN?[[0,0,.1],[4,.1,.1],[7,.2,.1],[12,.3,.4]]:[[12,0,.08],[19,.08,.22]],.09*v[0],'square',v[1]);B.noise(.3,.2*v[0],{type:'lowpass',f:600,f1:100});msg={a:`${S.p[i]?.name} scores!`,t:1.3};if(S.sc[i]>=WIN){S.ph='over';S.w=i;since=T;if(me>=0){p.say(i===me?'You win!':`${S.p[i]?.name} wins`,S.sc.join(' - '))}}else serve(1-i)}
- const hit=(v)=>{const[a,b]=vol();B.click(a*cl(v*.09,.03,.3),b);B.tone(820+v*60,500,.05,a*cl(v*.05,.02,.16),{type:'triangle',pan:b})};
+ function goal(i){if(!S||S.ph!=='play')return;S.sc[i]++;S.rev++;const v=vol();B.tune(S.sc[i]>=WIN?[[0,0,.1],[4,.1,.1],[7,.2,.1],[12,.3,.4]]:[[12,0,.08],[19,.08,.22]],.09*v[0],'square',v[1]);B.noise(.3,.2*v[0],{type:'lowpass',f:600,f1:100});msg={a:`${S.p[i]?.name} scores!`,t:1.3};if(S.sc[i]>=WIN){S.ph='over';S.w=i;since=T;if(me>=0){p.say(i===me?'You win!':`${S.p[i]?.name} wins`,S.sc.join(' - '))}}else{hold=.75;serve(1-i)}}
+ let hitN=0,hitAt=0;const hit=(v,quiet)=>{hitN++;if(T-hitAt<.03&&v<1.5)return;hitAt=T;const[a,b]=vol();B.click(a*cl(v*.09,.03,.3),b);B.tone(820+v*60,500,.05,a*cl(v*.05,.02,.16),{type:'triangle',pan:b})};
  // the puck, on the side of whoever is looking after it
- function sim(d,act){P.x+=P.vx*d;P.z+=P.vz*d;const f=Math.exp(-.30*d);P.vx*=f;P.vz*=f;if(Math.abs(P.z)>D/2-PR){P.z=Math.sign(P.z)*(D/2-PR);if(Math.abs(P.vz)>.15)hit(Math.abs(P.vz));P.vz*=-.92}
-  if(Math.abs(P.x)>L/2-PR){const s=Math.sign(P.x);if(Math.abs(P.z)<GOAL-PR*.3){if(Math.abs(P.x)>L/2+PR)return s>0?1:-1}else{P.x=s*(L/2-PR);if(Math.abs(P.vx)>.15)hit(Math.abs(P.vx));P.vx*=-.92}}
-  for(const i of act){const q=m[i],dx=P.x-q.x,dz=P.z-q.z,r=Math.hypot(dx,dz);if(r<PR+MR&&r>1e-5){const nx=dx/r,nz=dz/r,vn=(P.vx-q.vx)*nx+(P.vz-q.vz)*nz;P.x=q.x+nx*(PR+MR);P.z=q.z+nz*(PR+MR);if(vn<0){P.vx-=1.85*vn*nx;P.vz-=1.85*vn*nz;hit(-vn)}P.z=cl(P.z,-D/2+PR,D/2-PR);if(Math.abs(P.z)>GOAL)P.x=cl(P.x,-L/2+PR,L/2-PR)}}
-  const v=Math.hypot(P.vx,P.vz);if(v>4.7){P.vx*=4.7/v;P.vz*=4.7/v}return 0}
+ function sim(d,act,say){let w=0,hd=0;P.x+=P.vx*d;P.z+=P.vz*d;const f=Math.exp(-.30*d);P.vx*=f;P.vz*=f;if(Math.abs(P.z)>D/2-PR){P.z=Math.sign(P.z)*(D/2-PR);if(P.vz*P.z>0){const v=Math.abs(P.vz);if(v>.15&&say)hit(v);P.vz*=-.92;w=1;hd=v}}
+  if(Math.abs(P.x)>L/2-PR){const s=Math.sign(P.x);if(Math.abs(P.z)<GOAL-PR*.3){if(Math.abs(P.x)>L/2+PR)return s>0?1:-1}else{P.x=s*(L/2-PR);if(P.vx*s>0){const v=Math.abs(P.vx);if(v>.15&&say)hit(v);P.vx*=-.92;w=1;hd=v}}}
+  for(const i of act){const q=m[i];let dx=P.x-q.x,dz=P.z-q.z,r=Math.hypot(dx,dz);if(r<PR+MR&&r>1e-5){const nx=dx/r,nz=dz/r,vn=(P.vx-q.vx)*nx+(P.vz-q.vz)*nz;P.x=q.x+nx*(PR+MR);P.z=q.z+nz*(PR+MR);if(vn<0){P.vx-=1.85*vn*nx;P.vz-=1.85*vn*nz;if(vn<-.08)hit(-vn);w=2;hd=-vn}P.z=cl(P.z,-D/2+PR,D/2-PR);if(Math.abs(P.z)>GOAL)P.x=cl(P.x,-L/2+PR,L/2-PR);
+   // squashed against the side: it is the mallet that has to give way
+   dx=q.x-P.x;dz=q.z-P.z;r=Math.hypot(dx,dz);if(r<PR+MR-1e-4&&r>1e-5){q.x=P.x+dx/r*(PR+MR);q.z=P.z+dz/r*(PR+MR)}}}
+  const v=Math.hypot(P.vx,P.vz);if(v>5.3){P.vx*=5.3/v;P.vz*=5.3/v}if(w&&say===true){const l=diary.at(-1);if(!l||T-l[2]>(w===2&&hd<.6?.045:.012)||hd>1)note(w,hd)}return 0}
  const go=(q,x,z,sp,d)=>{const dx=x-q.x,dz=z-q.z,r=Math.hypot(dx,dz),k=Math.min(r,sp*d),ox=q.x,oz=q.z;if(r>1e-5){q.x+=dx/r*k;q.z+=dz/r*k}q.vx=q.vx*.4+(q.x-ox)/d*.6;q.vz=q.vz*.4+(q.z-oz)/d*.6};
  function think(d){const q=m[1],n=S.bot,sp=[1.05,1.7,2.4][n-1],er=[.10,.05,.03][n-1];q.wob=(q.wob||0)+d;const jig=Math.sin(q.wob*2.3)*er;let x=.88,z=cl(P.z*.55,-.26,.26)+jig;if(P.x>-.05){if(P.vx>.2){const t=(.80-P.x)/P.vx;let y=P.z+P.vz*t;const h=D/2-PR;y=((y+h)%(4*h)+4*h)%(4*h);y=y>2*h?4*h-y:y;z=cl(y-h,-.42,.42)+jig;x=.86}else if(P.x>.0){x=P.x+.03;z=P.z+jig;if(Math.hypot(q.x-P.x,q.z-P.z)<.26&&q.x>P.x)x=P.x-.10}if(q.x<P.x-.02){x=1.02;z=P.z>0?P.z-.25:P.z+.25}}go(q,cl(x,MR,L/2-MR),cl(z,-D/2+MR,D/2-MR),sp,d)}
+ let sentAt=0,toldE=0;
+ // it has gone into the other half. How long it would take to reach the mallet there, and so how much slower it has to look
+ function cross(to){own=to;mode='glide';const q={...P};let f=0;const X=Math.max(.3,Math.min(L/2-PR,Math.abs(m[to].x)-MR));while(f<1.3&&Math.abs(P.x)<X){f+=.008;const w=P.vx;sim(.008,[],false);if(P.vx*w<0)break}P=q;F={at:T,f:0,go:f,q:cl(f/(f+Rh*1.35),.12,1),seen:0}}
+ // the puck when it is somebody else's: gliding over to them, then as their diary says
+ function others(d){if(live()){F=null;return}const s=st[S.bot?0:own];
+  if(mode==='glide'){const el=T-F.at,tk=s?.ev.find(e=>e[7]===turn);let k=F.q+(1-F.q)*Math.exp(-el/.09);
+   if(tk&&s.ph>=tk[2]){if(!F.seen){F.seen=1;Rh+=(cl(el,.05,2)-Rh)*.35}const y=s.ph-tk[2],h=s.ev.find(e=>e[7]===turn&&e[1]===2||e[7]===turn+1&&e[1]===3||e[7]===turn&&e[1]===4);if(h){const left=h[2]-s.ph;k=left>0?cl((h[2]-tk[2]-F.f)/left,0,1.4):9}if(F.f<=y||k===9){const g=spot(s);if(g){err=[shown.x-g.x,shown.z-g.z];mode='follow';F=null}}}
+   else if(F.f>F.go*.8)k=Math.min(k,Math.max(0,F.go*1.02-F.f)/.12);
+   if(k<9&&Math.hypot(m[own].x-P.x,m[own].z-P.z)<PR+MR+.012)k=0; // it can't be seen to go through the mallet
+   if(F){const e=d*k,n=Math.max(1,Math.ceil(e/.004));F.f+=e;for(let i=0;i<n&&e>0;i++)if(sim(e/n,[],2)){P.x=Math.sign(P.x)*L/2;P.vx=0}}}
+  if(mode==='follow'&&s){const g=spot(s);if(g){P.x=g.x;P.z=g.z;P.vx=g.a[5];P.vz=g.a[6]}
+   s.done??=0;for(const e of s.ev){if(e[0]<=s.done)continue;if(e[2]>s.ph)break;s.done=e[0];if(e[1]===1||e[1]===2){if(e[8]>.15&&s.ph-e[2]<.06)hit(e[8])}
+    if(e[1]===4&&e[8]===S.sc[0]+S.sc[1]){goal(e[3]>0?0:1);if(!S||S.ph!=='play')return}
+    if(e[1]===3&&e[7]===turn+1){turn=e[7];P={x:e[3],z:e[4],vx:e[5],vz:e[6]};const to=1-own;if(to===me){own=me;mode='live';still=0;err=[shown.x-P.x,shown.z-P.z];P.x=Math.max(.001,P.x*side(me))*side(me);note(0);const b=cl(s.ph-e[2],0,.1);for(let i=0;i<b/.004;i++)sim(.004,[me],true)}else{shown={x:P.x,z:P.z};cross(to)}return}}}}
  // ---------- every frame
  p.use({x:mx,z:mz+1.35,r:1.3,label:()=>S?.ph==='wait'&&me<0?`Air hockey: play ${S.p.find(Boolean)?.name}`:'Air hockey',go:press});p.click(top,()=>{if(me<0&&Math.hypot(cam.position.x-p.at.x-mx,cam.position.z-p.at.z-mz)<3.4)press()});
  p.tick((t,dt)=>{T=t;let d=Math.min(dt,.09);if(msg&&(msg.t-=dt)<=0)msg=null;const on=S&&S.ph!=='over';
-  if(on){const n=Math.max(1,Math.ceil(d/.004)),h=d/n;if(hold>0)hold-=d;for(let k=0;k<n;k++){if(me>=0)go(m[me],m[me].tx,m[me].tz,9,h);if(S.bot&&me===0&&S.ph==='play')think(h);else for(const i of[0,1])if(i!==me&&!(S.bot&&i===1&&me===0))go(m[i],m[i].tx,m[i].tz,6,h);
-     if(S.ph!=='play'&&me<0)continue;const solo=S.bot&&me===0||S.ph==='wait',act=solo?(S.ph==='wait'?[me]:[0,1]):[own];still=Math.hypot(P.vx,P.vz)<.02?still+h:0;if(still>5&&(solo||own===me)&&S.ph==='play'){still=0;P.vx=(P.x>0?-1:1)*.35;P.vz=.2}
-     const o=sim(h,act);if(S.ph==='wait'){if(o)serve(me);if(P.x*side(me)<0&&Math.abs(P.x)>L/2-.08){P.vx*=-1}continue}
-     if(o){if(solo||own===me){const by=o>0?0:1;p.send({k:'hg',at:S.at,i:by,n:S.sc[0]+S.sc[1]});goal(by);break}else{P.vx=P.vz=0;P.x=cl(P.x,-L/2,L/2)}}
-     // over the middle: the other player looks after it now
-     if(!solo&&me>=0&&own===me&&P.x*side(me)<0){own=1-me;p.send({k:'hp',at:S.at,o:own,P:[P.x,P.z,P.vx,P.vz].map(v=>+v.toFixed(4))});joint=t}
-     // on a slow link the puck waits in the other half rather than sailing off the end
-     if(!solo&&me>=0&&own!==me&&P.x*side(own)>.62){P.vx*=1-h*5;P.vz*=1-h*5}}
-   if(me>=0&&t-qT>.05){qT=t;const q=m[me];p.quick({k:'hm',at:S.at,i:me,x:+q.x.toFixed(3),z:+q.z.toFixed(3),...(own===me||S.bot?{P:[P.x,P.z,P.vx,P.vz].map(v=>+v.toFixed(3)),o:own,...(S.bot?{b:[+m[1].x.toFixed(3),+m[1].z.toFixed(3)]}:{})}:{})},'h')}
+  hold=Math.max(0,hold-d);if(on){
+   // the other mallets, a moment behind
+   for(const i of[0,1])if(i!==me&&st[i]){const s=st[i];s.late=Math.max(.015,s.late*(1-dt*.05));s.off+=dt*.004;const want=T-s.off-Math.min(.7,s.late+.065),e=want-s.ph;s.ph=Math.abs(e)>.6?want:s.ph+dt*(1+cl(e*3,-.2,.2))}
+   for(const i of[0,1]){const k=S.bot?0:i,s=st[k];if(k===me||!s||S.bot&&me===0)continue;const j=S.bot&&i?3:1;while(s.m.length>2&&s.m[1][0]<=s.ph&&(i||!S.bot))s.m.shift();let A=null,C=null;for(const q of s.m){if(q.length<j+2)continue;if(q[0]<=s.ph)A=q;else{C=q;break}}A??=C;if(!A)continue;const u=C&&C!==A?cl((s.ph-A[0])/(C[0]-A[0]),0,1):1,X=C?A[j]+(C[j]-A[j])*u:A[j],Z=C?A[j+1]+(C[j+1]-A[j+1])*u:A[j+1],q=m[i],K=1-Math.exp(-dt*40);q.x+=(cl(X,-L/2,L/2)-q.x)*K;q.z+=(cl(Z,-D/2,D/2)-q.z)*K;q.tx=q.x;q.tz=q.z}
+   const mine_=me>=0?m[me]:null;let sp=0;if(mine_)sp=Math.min(5.2,Math.hypot(mine_.tx-mine_.x,mine_.tz-mine_.z)/d);
+   const n=Math.max(1,Math.ceil(d/.004)),h=d/n,solo=lone();let rest=d;
+   for(let k=0;k<n;k++){if(mine_)go(mine_,mine_.tx,mine_.tz,sp,h);if(S.bot&&me===0&&S.ph==='play'&&hold<=0)think(h);if(!live()||hold>0)continue;
+    const act=S.ph==='wait'?[me]:S.bot?[0,1]:[me];still=Math.hypot(P.vx,P.vz)<.02?still+h:0;if(still>5&&S.ph==='play'){still=0;P.vx=(P.x>0?-1:1)*.35;P.vz=.2;note(1)}
+    const o=sim(h,act,true);if(S.ph==='wait'){if(o)serve(me);if(P.x*side(me)<0&&Math.abs(P.x)>L/2-.08)P.vx*=-1;continue}
+    if(o){const by=o>0?0:1;note(4,S.sc[0]+S.sc[1]);goal(by);if(S&&S.ph==='play')note(0);if(S)p.send(pack());break}
+    // over the middle: the other player looks after it now
+    if(!solo&&P.x*side(me)<-.004){turn++;note(3,0);p.send(pack());sentAt=t;cross(1-me);rest=(n-k-1)*h;break}}
+   if(S&&S.ph!=='over')others(rest);
+   if(S&&me>=0){const q=m[me];if(!trail.length||t-trail.at(-1)[0]>.045){trail.push([r3(t),r3(q.x),r3(q.z),...(S.bot?[r3(m[1].x),r3(m[1].z)]:[])]);if(trail.length>40)trail.shift()}
+    if(live()&&t-(diary.at(-1)?.[2]??0)>.25&&hold<=0)note(1);
+    if(t-qT>.047){qT=t;p.quick(pack(),'h')}
+    // those on the slow link hear about a hit straight away
+    const l=diary.at(-1);if(l&&l[1]===2&&l[8]>.5&&l[0]!==toldE&&t-sentAt>.7&&far()&&S.ph!=='wait'){toldE=l[0];sentAt=t;p.send(pack())}}
+   if(!S)return;
    if(S.ph==='play'&&me>=0&&S.p.some((q,i)=>i!==me&&q&&q.pid!=='bot'&&!p.here(q.pid))){p.say('They left','Well played');S.ph='over';p.stop();S=null}}
   if(S?.ph==='over'&&t-since>(me>=0?3.2:9)){const w=S;S=null;if(me>=0){const again=me===0;p.stop();if(again)p.world.ask(`${w.p[w.w]?.name} won`,w.sc.join(' - '),[['Play again',press],['Leave it there',()=>{}]])}}
   if(S?.p.every(q=>!q||q.pid==='bot'||!p.here(q.pid))&&t-since>6&&me<0)S=null;
-  M[0].position.set(m[0].x,TOP+.002,m[0].z);M[1].position.set(m[1].x,TOP+.002,m[1].z);puck.position.set(P.x,TOP+.002-(Math.abs(P.x)>L/2+.01?.06:0),P.z);puck.rotation.y+=P.vz*dt*3;
+  M[0].position.set(m[0].x,TOP+.002,m[0].z);M[1].position.set(m[1].x,TOP+.002,m[1].z);{const k=Math.exp(-dt/.11);err[0]*=k;err[1]*=k;shown={x:P.x+err[0],z:P.z+err[1]}}puck.visible=hold<=0||!S;puck.position.set(shown.x,TOP+.002-(Math.abs(shown.x)>L/2+.01?.06:0),shown.z);puck.rotation.y+=P.vz*dt*3;
   const k=S?S.sc.join()+S.ph+S.p.map(q=>q?.name).join()+(msg?.a||''):'-'+(t/4|0)%2;if(k!==sk){sk=k;const c=cv.getContext('2d'),tx=(a,x,y,z,f='#fff',mw=490)=>{c.font=`600 ${z}px Oswald`;c.textAlign='center';c.textBaseline='middle';c.fillStyle=f;c.fillText(a,x,y,mw)};c.fillStyle='#0c0826';c.fillRect(0,0,512,150);if(!S)tx((t/4|0)%2?'AIR HOCKEY':'FIRST TO 7',256,78,86,'#ffe14a');else if(msg)tx(msg.a,256,78,66,'#3dff9a');else if(S.ph==='wait')tx('WHO WANTS A GAME?',256,78,62,'#ffe14a');else{const n=S.ph==='over'?`${S.p[S.w]?.name} WINS`:'';if(n)tx(n,256,78,70,'#ffe14a');else{tx(S.p[0]?.name||'',95,34,34,COL[0],180);tx(S.p[1]?.name||'',417,34,34,COL[1],180);tx(S.sc[0],95,98,92,COL[0]);tx(S.sc[1],417,98,92,COL[1]);tx('-',256,92,80)}}ct.needsUpdate=true}});
- const on=(q,from)=>{if(q.k==='hs'){const s=q.s;if(!s||!Array.isArray(s.p)||!Array.isArray(s.sc)||S&&me>=0&&S.at!==s.at||S&&S.at===s.at&&S.rev>=s.rev)return;for(const v of s.p)if(v)v.name=nm(v.name);const was=S?.ph;S=s;since=T;if(s.ph==='play'&&was!=='play'||!was)serve(s.first||0);return}if(!S||q.at!==S.at)return;
-  if(q.k==='hm'&&(q.i|0)!==me){const i=q.i?1:0;m[i].tx=cl(+q.x||0,-L/2,L/2);m[i].tz=cl(+q.z||0,-D/2,D/2);if(q.b){m[1].tx=+q.b[0];m[1].tz=+q.b[1]}if(q.P&&me<0){const[a,b,c,d]=q.P;P.vx=c;P.vz=d;const k=Math.hypot(P.x-a,P.z-b)>.25?1:.45;P.x+=(a-P.x)*k;P.z+=(b-P.z)*k;own=q.o?1:0}}
-  if(q.k==='hp'&&Array.isArray(q.P)){own=q.o?1:0;[P.x,P.z,P.vx,P.vz]=q.P.map(Number)}if(q.k==='hg'&&q.n===S.sc[0]+S.sc[1])goal(q.i?1:0);if(q.k==='hx'){const i=me;S=null;if(i>=0){p.say(`${nm(from.name)} left the game`,'');p.stop()}}};
+ const on=(q,from)=>{if(q.k==='hs'){const s=q.s;if(!s||!Array.isArray(s.p)||!Array.isArray(s.sc)||S&&me>=0&&S.at!==s.at||S&&S.at===s.at&&S.rev>=s.rev)return;for(const v of s.p)if(v)v.name=nm(v.name);const was=S?.ph;S=s;since=T;if(s.ph==='play'&&was!=='play'||!was)begin(s.first||0);return}if(!S||q.at!==S.at)return;
+  if(q.k==='hm'&&(q.i?1:0)!==me&&S.p[q.i?1:0]?.pid===from.pid)read(q);if(q.k==='hx'){const i=me;S=null;if(i>=0){p.say(`${nm(from.name)} left the game`,'');p.stop()}}};
  p.onJoin(()=>{if(S&&boss())setTimeout(tell,300)});
- return{msg:on,press,get S(){return S},get P(){return P},get m(){return m},get own(){return own},get me(){return me},go:n=>{S={at:Date.now(),rev:1,ph:'play',p:[{pid:p.me.pid,name:nm(p.me.name)},{pid:'bot',name:'Bot'}],bot:n,sc:[0,0],first:0};me=0;tell();serve(0);play()}}}
+ return{msg:on,press,get S(){return S},get P(){return P},get m(){return m},get own(){return own},get me(){return me},go:n=>{S={at:Date.now(),rev:1,ph:'play',p:[{pid:p.me.pid,name:nm(p.me.name)},{pid:'bot',name:'Bot'}],bot:n,sc:[0,0],first:0};me=0;tell();begin(0);play()},get shown(){return shown},get mode(){return mode},get st(){return st},get hits(){return hitN}}}
